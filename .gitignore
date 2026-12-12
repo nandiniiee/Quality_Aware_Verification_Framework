@@ -1,0 +1,33 @@
+
+# macOS files
+.DS_Store
+**/.DS_Store
+
+# External MagFace repository
+backbone_agnostic/magface/third_party/MagFace/
+
+# Datasets - do not upload image collections
+backbone_agnostic/magface/train/
+backbone_agnostic/magface/test/
+backbone_agnostic/magface/unknown/
+
+backbone_agnostic/adaface/train/
+backbone_agnostic/adaface/test/
+backbone_agnostic/adaface/unknown/
+
+# Large generated files
+backbone_agnostic/magface/outputs/aligned/
+backbone_agnostic/magface/outputs/embeddings/
+backbone_agnostic/adaface/outputs/aligned/
+backbone_agnostic/adaface/outputs/embeddings/
+
+# Pretrained model weights
+backbone_agnostic/magface/weights/
+backbone_agnostic/adaface/weights/
+
+# Generated experiment outputs
+backbone_agnostic/magface/outputs/
+backbone_agnostic/magface/src/outputs/
+backbone_agnostic/adaface/outputs/
+backbone_agnostic/adaface/src/outputs/
+
