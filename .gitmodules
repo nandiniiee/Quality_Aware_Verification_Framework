@@ -1,0 +1,3 @@
+[submodule "backbone_agnostic/magface/third_party/MagFace"]
+	path = backbone_agnostic/magface/third_party/MagFace
+	url = https://github.com/IrvingMeng/MagFace.git
