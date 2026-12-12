@@ -1,0 +1,3 @@
+split,role,identity,image_path,error
+train,gallery,John_Paul_II,/Users/admin/Desktop/Quality_Aware_Verification_Framework/backbone_agnostic/magface/train/gallery/John_Paul_II/John_Paul_II_0003.jpg,No face detected in: /Users/admin/Desktop/Quality_Aware_Verification_Framework/backbone_agnostic/magface/train/gallery/John_Paul_II/John_Paul_II_0003.jpg
+train,probe,Kofi_Annan,/Users/admin/Desktop/Quality_Aware_Verification_Framework/backbone_agnostic/magface/train/probe/Kofi_Annan/Kofi_Annan_0003.jpg,No face detected in: /Users/admin/Desktop/Quality_Aware_Verification_Framework/backbone_agnostic/magface/train/probe/Kofi_Annan/Kofi_Annan_0003.jpg

@@ -22,20 +22,6 @@ backbone_agnostic/magface/weights/*
 !backbone_agnostic/magface/weights/.gitkeep
 backbone_agnostic/adaface/weights/
 
-# Generated outputs - keep folders, ignore contents
-backbone_agnostic/magface/outputs/aligned/*
-!backbone_agnostic/magface/outputs/aligned/.gitkeep
-backbone_agnostic/magface/outputs/embeddings/*
-!backbone_agnostic/magface/outputs/embeddings/.gitkeep
-backbone_agnostic/magface/outputs/models/*
-!backbone_agnostic/magface/outputs/models/.gitkeep
-backbone_agnostic/magface/outputs/results/*
-!backbone_agnostic/magface/outputs/results/.gitkeep
-backbone_agnostic/magface/outputs/logs/*
-!backbone_agnostic/magface/outputs/logs/.gitkeep
-backbone_agnostic/magface/outputs/csv/*
-!backbone_agnostic/magface/outputs/csv/.gitkeep
-
 # src/outputs stays fully local (unchanged)
 backbone_agnostic/magface/src/outputs/aligned/
 backbone_agnostic/magface/src/outputs/embeddings/
