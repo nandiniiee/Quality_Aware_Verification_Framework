@@ -235,6 +235,207 @@ Example evaluation metrics include:
 - Matplotlib
 - Seaborn
 
+---
+
+# BACKBONE-AGNOSTIC EXTENSION
+
+To investigate whether QuAVF depends on a particular face-recognition architecture, the framework was extended to support additional pretrained face-recognition backbones.
+
+Alongside the original ArcFace implementation, two additional backbones were integrated:
+
+- **MagFace**
+- **AdaFace**
+
+The objective of this extension is to investigate whether the quality-aware verification mechanism can operate with different embedding extractors while retaining the same underlying verification strategy.
+
+Rather than relying on a particular embedding architecture, QuAVF operates on derived matching and image-quality statistics.
+
+### 1. MAGFACE INTEGRATION
+
+MagFace was integrated as an independent face-embedding extraction pipeline.
+
+- Pretrained backbone: MagFace iResNet100.
+- Embedding dimension: 512.
+- Face alignment: RetinaFace-based alignment using five facial landmarks.
+- Input resolution: 112 × 112.
+- Embeddings are extracted independently for gallery and probe images.
+- Embedding metadata and magnitude information are retained.
+
+MagFace produces embeddings whose feature magnitude is related to face-image quality. The magnitude information is retained separately for further analysis, while the primary three-feature QuAVF experiment uses the same quality, similarity and margin feature representation.
+
+**MagFace pipeline:**
+
+```text
+Aligned Face Images
+        ↓
+MagFace iResNet100
+        ↓
+512-D Face Embeddings
+        ↓
+Gallery Embedding Database
+        ↓
+Probe-to-Gallery Cosine Similarity
+        ↓
+Best Similarity + Margin
+        ↓
+MUSIQ Quality Score
+        ↓
+3-D QuAVF Feature Vector
+        ↓
+MagFace-Specific MLP
+        ↓
+Accept / Reject
+```
+
+### 2. ADAFACE INTEGRATION
+
+AdaFace was integrated as another independent embedding extraction pipeline.
+
+- Pretrained backbone: AdaFace IR-101 (R100).
+- Pretrained checkpoint: MS1MV2.
+- Embedding dimension: 512.
+- Input resolution: 112 × 112.
+- Official AdaFace preprocessing conventions are followed.
+- Gallery and probe embeddings are generated independently.
+
+AdaFace uses quality-adaptive margins during face-recognition training. In this project, its pretrained network is used as an embedding extractor, while the QuAVF classifier is trained separately.
+
+**AdaFace pipeline:**
+
+```text
+Aligned Face Images
+        ↓
+AdaFace IR-101
+        ↓
+512-D Face Embeddings
+        ↓
+Gallery Embedding Database
+        ↓
+Probe-to-Gallery Cosine Similarity
+        ↓
+Best Similarity + Margin
+        ↓
+MUSIQ Quality Score
+        ↓
+3-D QuAVF Feature Vector
+        ↓
+AdaFace-Specific MLP
+        ↓
+Accept / Reject
+```
+
+### 3. BACKBONE-SPECIFIC QUAVF TRAINING
+
+Each backbone has its own feature-generation and classifier-training pipeline.
+
+The three backbones are not required to share the same embedding space. Instead, their embeddings are independently converted into quality-aware verification features.
+
+For the MagFace and AdaFace extension, the input representation is:
+
+\[
+X = [q(x), s^{(1)}, m]
+\]
+
+where:
+
+- \(q(x)\) represents the MUSIQ image-quality score.
+- \(s^{(1)}\) represents the best cosine similarity.
+- \(m\) represents the similarity margin.
+
+A separate scaler and MLP are trained for each backbone.
+
+This ensures that the classifier learns the score distribution and feature characteristics associated with its respective embedding extractor.
+
+### 4. EXPERIMENTAL PIPELINE
+
+Each additional backbone follows five stages:
+
+| Stage | Notebook | Purpose |
+|---|---|---|
+| 1 | extract_embeddings.ipynb | Extract pretrained face embeddings |
+| 2 | generate_features.ipynb | Generate quality-aware verification features |
+| 3 | train_mlp.ipynb | Train a backbone-specific QuAVF classifier |
+| 4 | evaluate.ipynb | Evaluate test-set verification performance |
+| 5 | make_figures.ipynb | Generate evaluation plots and visualizations |
+
+The resulting pipelines are independent:
+
+```text
+                 Face Images
+                      |
+          +-----------+-----------+
+          |           |           |
+        ArcFace     MagFace     AdaFace
+          |           |           |
+       Embeddings  Embeddings  Embeddings
+          |           |           |
+       Features    Features    Features
+          |           |           |
+       MLP-A       MLP-M       MLP-D
+          |           |           |
+       Results     Results     Results
+          |           |           |
+          +-----------+-----------+
+                      |
+             Backbone Comparison
+```
+
+### 5. MAGFACE AND ADAFACE EXPERIMENTAL RESULTS
+
+The following results were obtained from the current MagFace and AdaFace test evaluations.
+
+| Metric | MagFace | AdaFace |
+|---|---:|---:|
+| Test samples | 60 | 60 |
+| Accuracy | 98.33% | 95.00% |
+| Precision | 100.00% | 100.00% |
+| Recall / TAR | 96.67% | 90.00% |
+| F1-score | 98.31% | 94.74% |
+| FAR | 0.00% | 0.00% |
+| FRR | 3.33% | 10.00% |
+| TRR | 100.00% | 100.00% |
+| ROC-AUC | 0.9733 | 0.9678 |
+
+**MagFace confusion matrix:**
+
+```text
+[[30  0]
+ [ 1 29]]
+```
+
+**AdaFace confusion matrix:**
+
+```text
+[[30  0]
+ [ 3 27]]
+```
+
+These results demonstrate that the current QuAVF implementation can operate with both MagFace and AdaFace embeddings and produce high verification performance.
+
+The original ArcFace experiments are documented separately in the earlier results section.
+
+The MagFace and AdaFace results are from their respective current experimental configurations. Their test-set sizes and protocols should be considered when interpreting comparisons with the original ArcFace results.
+
+### 6. BACKBONE COMPARISON AND VISUALIZATION
+
+A comparative evaluation was initiated to study QuAVF across ArcFace, MagFace and AdaFace.
+
+The comparison includes:
+
+- Overall accuracy, precision, recall and F1-score.
+- False Acceptance Rate (FAR) and False Rejection Rate (FRR).
+- True Acceptance Rate (TAR) and True Rejection Rate (TRR).
+- ROC-AUC.
+- Confusion matrices.
+- ROC curves.
+- Conventional cosine-similarity verification versus QuAVF.
+
+The main objective is to investigate whether the quality-aware verification mechanism provides consistent performance across different face-recognition backbones.
+
+For a controlled comparison, the same probe/gallery image selection, feature definitions, train/validation/test protocol and evaluation pairs should be used across all three backbones.
+
+---
+
 ## CITATION
 
 If you find this repository useful in your research, please consider citing this work.
@@ -257,5 +458,7 @@ This project builds upon the following open-source works:
 - MUSIQ
 - PyTorch
 - Scikit-learn
+- MagFace
+- AdaFace
 
 Special thanks to the open-source community for making these tools publicly available.
